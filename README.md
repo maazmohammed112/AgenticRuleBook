@@ -110,4 +110,4 @@ Each permission names the destination and fixed scope request. Direct model-gene
 
 ## Release
 
-Follow [the Vercel guide](docs/vercel.md) and [challenge checklist](docs/challenge.md). The automated build creates one isolated output per Vercel project from the versioned sites. The four release outputs have been checked with reserved test origins. No public deployment is implied. Recheck upstream requirements, legal sources and ownership of the project before publishing.
+Follow [the Vercel guide](docs/vercel.md) and [challenge checklist](docs/challenge.md). The Vercel build defaults to Rulebook with bundled, hash-verified rule packs. Add `GEMINI_API_KEY` to the main project's production environment for AI reviews. To enable cross-site consent and the reverse bridge, configure the three separate publisher projects as described in the guide. The four release outputs have been checked with reserved test origins. No public deployment is implied. Recheck upstream requirements, legal sources and ownership of the project before publishing.

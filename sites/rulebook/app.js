@@ -46,6 +46,7 @@ const [samples, peers] = await Promise.all([
   json("fixtures/samples.json"),
   json("peers.json"),
 ]);
+const bundled = peers.length > 0 && peers.every((p) => p.bundled);
 const events = [],
   modal = $("#modal");
 const log = (name, text = "") =>
@@ -111,11 +112,7 @@ function showSettings() {
   display(
     "Model settings",
     '<div class="box"><b>Automatic routing · ' +
-      (paused
-        ? "Paused"
-        : serverAI
-          ? "Configured"
-          : "Unavailable") +
+      (paused ? "Paused" : serverAI ? "Configured" : "Unavailable") +
       "</b>Automatic routing uses Gemini models with a free tier. Google may use free-tier requests to improve its products. Requests include review topics, check labels and statuses. Files, logos and printed values stay in your browser." +
       (lastModel ? "<small>Last model · " + esc(lastModel) + "</small>" : "") +
       "</div>" +
@@ -129,7 +126,9 @@ function showSettings() {
 function install(options = {}) {
   const fresh = new Engine(options);
   fresh.onConsent = async (info) => {
-    const peer = peers.find((p) => new URL(p.origin).host === info.peerOrigin);
+    const peer = peers.find(
+      (p) => p.origin && new URL(p.origin).host === info.peerOrigin,
+    );
     if (!peer || info.requestText !== question) {
       log("Request blocked", "Outside approved scope");
       return "decline";
@@ -380,7 +379,8 @@ function drawNet() {
           : k
             ? "Customer"
             : "Supplier") +
-        ' rule pack</small></div><span class="state ' +
+        (p.bundled ? " · bundled rules" : " rule pack") +
+        '</small></div><span class="state ' +
         (entry?.pack ? "AGREES" : entry ? "REFUSED" : "") +
         '">' +
         (entry?.pack
@@ -389,9 +389,11 @@ function drawNet() {
             ? entry.unsupported
               ? "No pack"
               : "Refused"
-            : p.url
-              ? "Pending"
-              : "No pack") +
+            : p.bundled
+              ? "Included"
+              : p.url
+                ? "Pending"
+                : "No pack") +
         "</span></div>"
       );
     })
@@ -538,6 +540,25 @@ const timeout = (p, ms = 20000) =>
 async function load(peer, budget, live) {
   const { country, origin, url, name } = peer;
   const entry = { country, origin };
+  if (peer.bundled) {
+    const path = new URL(peer.bundled, location.origin);
+    if (path.origin !== location.origin || !path.pathname.startsWith("/packs/"))
+      throw Error("Invalid pack path");
+    const res = await fetch(path, {
+      credentials: "omit",
+      redirect: "error",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) throw Error("Bundled pack unavailable");
+    const bytes = await res.arrayBuffer();
+    if (bytes.byteLength > 128000) throw Error("Oversize pack");
+    const pack = await verifyPack(bytes, peer.sha256, country);
+    log(
+      "Bundled rules verified · " + peer.title,
+      pack.pack_version + " · SHA-256 · " + peer.sha256,
+    );
+    return { country, origin: location.origin, pack };
+  }
   if (!url)
     return {
       ...entry,
@@ -638,7 +659,7 @@ async function review(live = true) {
       deadline: Date.now() + 90000,
     };
     for (const peer of page.selection()) {
-      stage("Requesting " + peer.title);
+      stage((peer.bundled ? "Verifying " : "Requesting ") + peer.title);
       try {
         page.entries.push(await load(peer, budget, live));
       } catch (e) {
@@ -984,16 +1005,21 @@ document.addEventListener("click", async (e) => {
     case "packs":
       display(
         "Rule packs",
-        "<p>Each rule pack has its own agent network. Opening a publisher contacts that site.</p>" +
+        (bundled
+          ? "<p>This site includes versioned copies of the rule packs. The checker verifies each copy before use. Live publisher connections are off.</p>"
+          : "<p>Each rule pack has its own agent network. Opening a publisher contacts that site.</p>") +
           peers
             .map(
               (x) =>
                 '<div class="box"><b>' +
                 esc(x.title) +
                 "</b>" +
-                esc(x.origin) +
+                esc(x.bundled ? "Bundled rules" : x.origin) +
                 "<br>" +
-                link(x.origin, "Open publisher") +
+                link(
+                  x.bundled || x.origin,
+                  x.bundled ? "View pack" : "Open publisher",
+                ) +
                 "</div>",
             )
             .join("") +
@@ -1003,7 +1029,11 @@ document.addEventListener("click", async (e) => {
     case "help":
       display(
         "How to review an invoice",
-        "<p>Upload a document, paste text, create an invoice or start with a sample. Confirm extracted values before saving. Saved invoices are available in this browser. Click Check invoice and approve each publisher individually. Select a finding for its source and assumptions.</p><p>Review the scope and assumptions of each rule. Missing coverage never means an invoice is compliant. No filing, registration checks or legal advice.</p>" +
+        "<p>Upload a document, paste text, create an invoice or start with a sample. Confirm extracted values before saving. Saved invoices are available in this browser. Click Check invoice" +
+          (bundled
+            ? " to verify the bundled rules."
+            : " and approve each publisher individually.") +
+          " Select a finding for its source and assumptions.</p><p>Review the scope and assumptions of each rule. Missing coverage never means an invoice is compliant. No filing, registration checks or legal advice.</p>" +
           link("break-it.html", "Test the runtime"),
       );
       break;
@@ -1065,4 +1095,3 @@ const workspace = createWorkspace({
 install();
 reset(samples.export, "export");
 await workspace.restore();
-

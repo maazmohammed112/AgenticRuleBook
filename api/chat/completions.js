@@ -2,6 +2,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { task } from "../../server/scope.mjs";
 import { makeRouter } from "../../server/routing.mjs";
+import { mainOrigin, siteName } from "../../server/deployment.mjs";
 const route = makeRouter();
 const windows = new Map();
 function allow(id, max) {
@@ -28,12 +29,12 @@ async function readBody(req) {
   return JSON.parse(Buffer.concat(chunks).toString());
 }
 export default async function handler(req, res) {
-  const origin = process.env.RULEBOOK_ORIGIN || "http://localhost:4180";
+  const origin =
+    mainOrigin(process.env) ||
+    (process.env.VERCEL ? "" : "http://localhost:4180");
   const enabled =
-    Boolean(process.env.GEMINI_API_KEY) &&
-    (!process.env.VERCEL ||
-      (Boolean(process.env.RULEBOOK_ORIGIN) &&
-        process.env.RULEBOOK_SITE === "rulebook"));
+    Boolean(process.env.GEMINI_API_KEY && origin) &&
+    siteName(process.env) === "rulebook";
   res.setHeader("Cache-Control", "private, no-store");
   res.setHeader("Vary", "Origin");
   const fail = (code, error) => {
@@ -89,4 +90,3 @@ export default async function handler(req, res) {
     res.destroy();
   }
 }
-
