@@ -1,0 +1,74 @@
+{
+  "contract": "open-invoice-pack/1",
+  "jurisdiction": "DE",
+  "title": "Germany VAT",
+  "pack_version": "de-demo.2026.12",
+  "effective_from": "2026-12-01",
+  "effective_to": "2027-01-31",
+  "sources": [
+    {
+      "id": "id",
+      "label": "BZSt · VAT identification number formats",
+      "url": "https://www.bzst.de/SharedDocs/Downloads/DE/Merkblaetter/ust_idnr_aufbau.pdf?__blob=publicationFile&v=7"
+    },
+    {
+      "id": "notice",
+      "label": "UStG §14a(5) · Invoice notice",
+      "url": "https://www.gesetze-im-internet.de/ustg_1980/__14a.html"
+    },
+    {
+      "id": "liability",
+      "label": "UStG §13b(2) and (5) · Recipient liability",
+      "url": "https://www.gesetze-im-internet.de/ustg_1980/__13b.html"
+    }
+  ],
+  "id_formats": [
+    {
+      "field": "customer_tax_id",
+      "prefix": "DE",
+      "digits": 9,
+      "when": [
+        {
+          "field": "customer_country",
+          "op": "eq",
+          "value": "DE"
+        }
+      ],
+      "label": "Customer VAT ID",
+      "source": "id",
+      "help": "Ask the customer to confirm their VAT ID. This checks its shape only."
+    }
+  ],
+  "required_fields": [
+    {
+      "label": "Reverse charge notice",
+      "field": "reverse_charge_note",
+      "when": [
+        {
+          "field": "customer_country",
+          "op": "eq",
+          "value": "DE"
+        },
+        {
+          "field": "recipient_liable_13b2",
+          "op": "eq",
+          "value": true
+        }
+      ],
+      "source": "notice",
+      "help": "This sample assumes recipient liability under §13b(2) and (5). Check the required recipient-liability notice."
+    }
+  ],
+  "tax_codes": [],
+  "treatment": {
+    "rules": []
+  },
+  "split": null,
+  "rounding": null,
+  "thresholds": [],
+  "not_covered": [
+    "VAT registry verification",
+    "Determining liability, place of supply and exceptions",
+    "Exact wording and VAT rates"
+  ]
+}

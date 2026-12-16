@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Invoice checker · Open Invoice Rulebook</title>
+    <link rel="icon" href="assets/brand.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#6142dc" />
+    <meta
+      name="description"
+      content="Review invoices, verify totals and trace findings to independently published rule packs."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="workspace.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="./"
+          ><img src="assets/brand.svg" alt="" />Rulebook</a
+        >
+        <nav>
+          <a class="current" href="./"
+            ><i data-icon="file-check-2"></i>Invoice checker</a
+          >
+          <button data-do="invoices">
+            <i data-icon="folder-open"></i>Invoices</button
+          ><button data-do="packs"><i data-icon="layers"></i>Rule packs</button>
+          <button data-do="activity">
+            <i data-icon="activity"></i>Activity
+          </button>
+        </nav>
+        <div class="controls">
+          <button class="border" data-do="settings">
+            <i data-icon="settings-2"></i><span id="mode">Model settings</span>
+          </button>
+          <button data-do="help" aria-label="Help">
+            <i data-icon="circle-help"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <h1>Invoice checker</h1>
+          <p>Catch errors before you send or pay an invoice.</p>
+        </div>
+        <div class="tools">
+          <div class="choose">
+            <button class="border" data-do="samples" aria-expanded="false">
+              <i data-icon="file-text"></i>Sample invoices<i
+                data-icon="chevron-down"
+              ></i>
+            </button>
+            <div id="menu" hidden>
+              <button data-do="export">India → Germany</button
+              ><button data-do="domestic">India → India</button
+              ><button data-do="us">United States → United States</button>
+            </div>
+          </div>
+          <button class="border" data-do="new">
+            <i data-icon="plus"></i>New invoice</button
+          ><button class="border" data-do="paste">
+            <i data-icon="clipboard-paste"></i>Paste
+          </button>
+          <button class="primary upload" data-do="upload">
+            <i data-icon="upload"></i>Upload invoice
+          </button>
+          <input
+            id="file"
+            type="file"
+            hidden
+            accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.json"
+          />
+        </div>
+      </div>
+      <div class="layout">
+        <section id="paper" class="card" aria-live="polite"></section>
+        <aside>
+          <section class="card net">
+            <div class="heading">
+              <h2><i data-icon="network"></i>Agent network</h2>
+              <span id="status" role="status"></span>
+            </div>
+            <div class="map"><div id="route"></div></div>
+            <div class="netbody">
+              <div id="stage" role="status"></div>
+              <div id="agents"></div>
+              <button class="primary" id="run" data-do="run">
+                Check invoice<i data-icon="arrow-right"></i>
+              </button>
+              <div class="privacy">
+                <i data-icon="lock-keyhole"></i>Invoice details stay in this
+                browser
+              </div>
+            </div>
+          </section>
+          <button class="card ask" data-do="ask">
+            <span class="bot"><i data-icon="sparkles"></i></span
+            ><span
+              ><b>Ask Rulebook</b
+              ><small id="asktext">Get an explanation with Gemini</small></span
+            ><i data-icon="chevron-right"></i>
+          </button>
+          <section id="insight" class="card" hidden>
+            <h2><i data-icon="sparkles"></i>Agent review</h2>
+            <p id="summary"></p>
+            <small id="attribution"></small>
+            <small>Confirm against the sources in Findings.</small>
+          </section>
+          <div id="notice" role="status"></div>
+        </aside>
+      </div>
+      <footer>
+        <span
+          >Open Invoice Rulebook <em>·</em> Limited rule coverage. Not tax
+          advice.</span
+        ><a href="break-it.html"
+          ><i data-icon="flask-conical"></i>Test safeguards</a
+        >
+      </footer>
+    </main>
+    <div class="dropzone">Drop your invoice to extract its details</div>
+    <dialog id="modal" aria-labelledby="title">
+      <div class="heading">
+        <h2 id="title"></h2>
+        <button data-do="close" aria-label="Close">
+          <i data-icon="x"></i>
+        </button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
+

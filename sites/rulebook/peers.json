@@ -1,0 +1,29 @@
+[
+  {
+    "dir": "in-gst",
+    "name": "india_gst",
+    "origin": "http://127.0.0.1:4181",
+    "country": "IN",
+    "title": "India GST",
+    "url": "http://127.0.0.1:4181/india_gst",
+    "sha256": "ae6fa77fb0e20ed6ef1a6bf192a904adc1ee4f4eac9307c8014749640dc4229d"
+  },
+  {
+    "dir": "de-vat",
+    "name": "germany_vat",
+    "origin": "http://127.0.0.1:4182",
+    "country": "DE",
+    "title": "Germany VAT",
+    "url": "http://127.0.0.1:4182/germany_vat",
+    "sha256": "7aaad9798eff77bf24029f1f2c1541bd66b42e7cbbfbdfec979d397b5073daaf"
+  },
+  {
+    "dir": "us-sales",
+    "name": "us_sales",
+    "origin": "http://127.0.0.1:4183",
+    "country": "US",
+    "title": "US sales tax",
+    "url": "http://127.0.0.1:4183/us_sales",
+    "sha256": "aa22f3a2ff5e6dda828b4a71713d7d88f035ff7bec2bdfd9683eefcf0e6abc75"
+  }
+]

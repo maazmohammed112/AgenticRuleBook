@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="icon-32.png" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <title>Rule pack steward</title>
+    <style>
+      body {
+        max-width: 660px;
+        margin: 10vh auto;
+        padding: 22px;
+        font: 16px/1.65 system-ui;
+        color: #26243c;
+        background: #f9f9fe;
+      }
+      section {
+        padding: 5%;
+        background: white;
+        border: 1px solid #ddddef;
+        border-radius: 22px;
+      }
+      a,
+      small {
+        color: #5742c5;
+      }
+      small {
+        font-weight: bold;
+        letter-spacing: 2px;
+      }
+      input,
+      button {
+        padding: 12px;
+        border: 1px solid #aaa;
+        border-radius: 9px;
+      }
+      button {
+        background: #543bc4;
+        color: white;
+      }
+      nav {
+        display: flex;
+        gap: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <section>
+      <small>OPEN INVOICE RULEBOOK / RULE PUBLISHER</small>
+      <h1></h1>
+      <nav>
+        <a href="pack.json">Rule pack</a
+        ><a href="agent-manifest.json">Manifest</a>
+      </nav>
+      <p id="dates"></p>
+      <b>Outside coverage</b>
+      <ul></ul>
+      <p>Limited rule scope. No tax advice.</p>
+      <h3>Ask the steward about coverage</h3>
+      <p>Sends a fixed coverage question to Gemini. Key used once.</p>
+      <form>
+        <input
+          required
+          placeholder="Gemini API key"
+          type="password"
+          autocomplete="off"
+        />
+        <button>Ask steward</button>
+      </form>
+      <p id="answer"></p>
+      <h3>Test a call back to Rulebook</h3>
+      <p id="caller"></p>
+      <button id="sample">Allow public sample request</button>
+      <pre style="white-space: pre-wrap" id="response"></pre>
+    </section>
+    <script type="module" src="steward.js"></script>
+  </body>
+</html>
+

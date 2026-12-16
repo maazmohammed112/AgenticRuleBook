@@ -1,0 +1,12 @@
+node_modules/
+.reference/
+.env*
+!*.example
+.test-output/
+.vercel/
+dist/
+sites/rulebook/vendor/
+tmp/
+*.log
+*.local
+

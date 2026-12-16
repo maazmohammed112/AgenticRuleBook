@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "germany_vat"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "contract": "open-invoice-pack/1",
+  "jurisdiction": "US",
+  "title": "US sales tax",
+  "pack_version": "us-demo.2026.12",
+  "effective_from": "2026-12-01",
+  "effective_to": "2027-01-31",
+  "sources": [
+    {
+      "id": "math",
+      "label": "Sample terms · Quantity × unit price, rounded half up to two decimals",
+      "url": "./pack.json"
+    }
+  ],
+  "id_formats": [],
+  "required_fields": [],
+  "tax_codes": [],
+  "treatment": {
+    "rules": []
+  },
+  "split": null,
+  "rounding": {
+    "method": "half_up",
+    "per": "line",
+    "decimals": 2,
+    "source": "math"
+  },
+  "thresholds": [],
+  "not_covered": [
+    "State and local rates",
+    "Nexus and registration",
+    "Exemption certificates",
+    "Product classification"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "us_sales",
+      "front_man": "steward",
+      "aliases": [
+        "us_sales",
+        "steward"
+      ],
+      "url": "us_sales"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

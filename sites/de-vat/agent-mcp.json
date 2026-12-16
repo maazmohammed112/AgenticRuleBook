@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "germany_vat",
+  "front_man": "steward",
+  "available": false,
+  "reason": "Static browser network."
+}

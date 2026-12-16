@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "rulebook",
+      "front_man": "front_desk",
+      "aliases": [
+        "rulebook",
+        "front_desk"
+      ],
+      "url": "rulebook"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

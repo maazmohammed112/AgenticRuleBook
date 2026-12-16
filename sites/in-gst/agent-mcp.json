@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "india_gst",
+  "front_man": "steward",
+  "available": false,
+  "reason": "Static browser network."
+}

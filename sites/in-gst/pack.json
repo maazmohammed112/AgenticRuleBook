@@ -1,0 +1,125 @@
+{
+  "contract": "open-invoice-pack/1",
+  "jurisdiction": "IN",
+  "title": "India GST",
+  "pack_version": "in-demo.2026.12",
+  "effective_from": "2026-12-01",
+  "effective_to": "2027-01-31",
+  "sources": [
+    {
+      "id": "lut",
+      "label": "GST portal · Export under LUT",
+      "url": "https://tutorial.gst.gov.in/userguide/refund/Furnishing_of_Letter_of_Undertaking_for_Export_of_Goods_or_Services.htm"
+    },
+    {
+      "id": "rule46",
+      "label": "CBIC · CGST Rule 46, export invoice (2019 compilation)",
+      "url": "https://cbic-gst.gov.in/pdf/01042019-CGST-Rules-2017-Part-A-Rules.pdf#page=52"
+    },
+    {
+      "id": "rates",
+      "label": "CBIC · Heading 9983, entry 21(ii)",
+      "url": "https://cbic-gst.gov.in/hindi/gst-goods-services-rates.html"
+    },
+    {
+      "id": "math",
+      "label": "Sample terms · Quantity × unit price, rounded half up to two decimals",
+      "url": "./pack.json"
+    }
+  ],
+  "id_formats": [],
+  "required_fields": [
+    {
+      "label": "Export endorsement",
+      "field": "export_note",
+      "when": [
+        {
+          "field": "lut",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "field": "supplier_country",
+          "op": "eq",
+          "value": "IN"
+        },
+        {
+          "field": "customer_country",
+          "op": "ne",
+          "value": "IN"
+        }
+      ],
+      "source": "rule46",
+      "help": "Check that the invoice includes the applicable LUT export endorsement. Only presence is checked."
+    }
+  ],
+  "tax_codes": [
+    {
+      "label": "Domestic service rate",
+      "field": "rate",
+      "code": "9983",
+      "when": [
+        {
+          "field": "supplier_country",
+          "op": "eq",
+          "value": "IN"
+        },
+        {
+          "field": "customer_country",
+          "op": "eq",
+          "value": "IN"
+        },
+        {
+          "field": "category",
+          "op": "eq",
+          "value": "21(ii)"
+        }
+      ],
+      "expect": 18,
+      "source": "rates",
+      "help": "This example assumes entry 21(ii) applies. Confirm classification and exclusions first."
+    }
+  ],
+  "treatment": {
+    "rules": [
+      {
+        "label": "IGST under LUT",
+        "field": "tax",
+        "expect": 0,
+        "when": [
+          {
+            "field": "lut",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "supplier_country",
+            "op": "eq",
+            "value": "IN"
+          },
+          {
+            "field": "customer_country",
+            "op": "ne",
+            "value": "IN"
+          }
+        ],
+        "source": "lut",
+        "help": "The selected export route is without payment of integrated tax. Check the LUT selection and the tax amount together."
+      }
+    ]
+  },
+  "split": null,
+  "rounding": {
+    "method": "half_up",
+    "per": "line",
+    "decimals": 2,
+    "source": "math"
+  },
+  "thresholds": [],
+  "not_covered": [
+    "LUT validity and export eligibility",
+    "Place of supply and tax split",
+    "Classification, thresholds and exemptions",
+    "Exact endorsement wording"
+  ]
+}

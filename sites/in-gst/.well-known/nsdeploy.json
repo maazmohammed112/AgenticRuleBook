@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "india_gst",
+      "front_man": "steward",
+      "aliases": [
+        "india_gst",
+        "steward"
+      ],
+      "url": "india_gst"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

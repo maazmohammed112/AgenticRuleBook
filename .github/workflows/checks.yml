@@ -1,0 +1,33 @@
+name: Rulebook checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/checkout@v4
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          ref: 5aa9057dbef821083660eedae26ed507f7c16784
+          path: .reference/agentic-web
+          persist-credentials: false
+      - run: npm ci
+      - run: npm run build && npm run check && npm test
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          node tools/serve.mjs &
+          trap 'kill $!' EXIT
+          curl --retry 10 --retry-connrefused -fsS http://localhost:4180 >/dev/null
+          npm run partners
+          npm run browser
+          npm run intake:test
+          npm run release:test -- --browser
+        env:
+          BROWSER_CHANNEL: chromium

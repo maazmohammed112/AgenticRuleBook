@@ -1,0 +1,86 @@
+[
+  {
+    "id": "r-1",
+    "check": "CK1",
+    "verdict": "NOT_CHECKED",
+    "label": "ID format",
+    "pack_version": "in-demo.2026.12"
+  },
+  {
+    "id": "r-2",
+    "check": "CK2",
+    "verdict": "DIFFERS",
+    "label": "Export endorsement",
+    "pack_version": "in-demo.2026.12"
+  },
+  {
+    "id": "r-3",
+    "check": "CK3",
+    "verdict": "NOT_CHECKED",
+    "label": "Code and rate",
+    "pack_version": "in-demo.2026.12"
+  },
+  {
+    "id": "r-4",
+    "check": "CK4",
+    "verdict": "DIFFERS",
+    "label": "IGST under LUT",
+    "pack_version": "in-demo.2026.12"
+  },
+  {
+    "id": "r-5",
+    "check": "CK5",
+    "verdict": "DIFFERS",
+    "label": "Line total",
+    "pack_version": "in-demo.2026.12"
+  },
+  {
+    "id": "r-6",
+    "check": "CK6",
+    "verdict": "NOT_CHECKED",
+    "label": "Thresholds",
+    "pack_version": "in-demo.2026.12"
+  },
+  {
+    "id": "r-7",
+    "check": "CK1",
+    "verdict": "DIFFERS",
+    "label": "Customer VAT ID",
+    "pack_version": "de-demo.2026.12"
+  },
+  {
+    "id": "r-8",
+    "check": "CK2",
+    "verdict": "DIFFERS",
+    "label": "Reverse charge notice",
+    "pack_version": "de-demo.2026.12"
+  },
+  {
+    "id": "r-9",
+    "check": "CK3",
+    "verdict": "NOT_CHECKED",
+    "label": "Code and rate",
+    "pack_version": "de-demo.2026.12"
+  },
+  {
+    "id": "r-10",
+    "check": "CK4",
+    "verdict": "NOT_CHECKED",
+    "label": "Tax treatment",
+    "pack_version": "de-demo.2026.12"
+  },
+  {
+    "id": "r-11",
+    "check": "CK5",
+    "verdict": "NOT_CHECKED",
+    "label": "Line arithmetic",
+    "pack_version": "de-demo.2026.12"
+  },
+  {
+    "id": "r-12",
+    "check": "CK6",
+    "verdict": "NOT_CHECKED",
+    "label": "Thresholds",
+    "pack_version": "de-demo.2026.12"
+  }
+]

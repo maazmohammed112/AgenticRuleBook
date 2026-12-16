@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Test safeguards · Rulebook</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="assets/brand.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a href="./" class="brand"
+          ><img src="assets/brand.svg" alt="" />Rulebook</a
+        ><a href="./">← Invoice checker</a>
+      </div>
+    </header>
+    <main class="wrap" style="max-width: 750px">
+      <div class="intro">
+        <div>
+          <h1>Test safeguards</h1>
+          <p>
+            Trigger a runtime guard locally. These examples need no invoice or
+            API key.
+          </p>
+        </div>
+      </div>
+      <section class="card" style="padding: 24px">
+        <div id="tests"></div>
+        <div class="box" aria-live="polite" id="result">
+          Select a test to see its result.
+        </div>
+      </section>
+    </main>
+    <script type="module" src="break.js"></script>
+  </body>
+</html>

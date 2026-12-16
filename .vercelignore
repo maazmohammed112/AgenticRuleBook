@@ -1,0 +1,14 @@
+.git
+.github
+.env*
+.reference
+.test-output
+.vercel
+node_modules
+dist
+docs
+tests
+tmp
+sites/rulebook/vendor
+*.local
+*.log

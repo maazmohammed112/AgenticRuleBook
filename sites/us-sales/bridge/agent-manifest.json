@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "us_sales"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

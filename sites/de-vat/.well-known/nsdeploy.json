@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "germany_vat",
+      "front_man": "steward",
+      "aliases": [
+        "germany_vat",
+        "steward"
+      ],
+      "url": "germany_vat"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

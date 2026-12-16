@@ -1,0 +1,78 @@
+{
+  "brand": "Germany VAT",
+  "networks": [
+    {
+      "name": "germany_vat",
+      "front_man": "steward",
+      "hocon": "./germany_vat.network.json",
+      "description": "Explain the scope and exclusions of the Germany VAT rule pack.",
+      "sample_queries": [
+        "Describe coverage only.",
+        "Can you file my taxes?"
+      ],
+      "tags": [
+        "agentified-website"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "publisher_funded": false,
+    "byok_router": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "mock": false
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": []
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "germany_vat",
+    "front_man": "steward",
+    "available": false,
+    "reason": "Static browser network."
+  },
+  "theme": {
+    "primary": "#5d45dc"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "germany_vat",
+        "front_man": "steward",
+        "aliases": [
+          "germany_vat",
+          "steward"
+        ],
+        "url": "germany_vat"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "coverage"
+    ]
+  },
+  "invoice_pack": {
+    "path": "./pack.json",
+    "sha256": "7aaad9798eff77bf24029f1f2c1541bd66b42e7cbbfbdfec979d397b5073daaf"
+  },
+  "sample_origin": "http://localhost:4180"
+}
