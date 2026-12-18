@@ -1,7 +1,7 @@
 /
-  Content-Security-Policy: default-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; base-uri 'none'; object-src 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://generativelanguage.googleapis.com http://127.0.0.1:4181 http://127.0.0.1:4182 http://127.0.0.1:4183; frame-src 'self' http://127.0.0.1:4181 http://127.0.0.1:4182 http://127.0.0.1:4183
+  Content-Security-Policy: default-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; base-uri 'none'; object-src 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://generativelanguage.googleapis.com https: http://127.0.0.1:4181 http://127.0.0.1:4182 http://127.0.0.1:4183; frame-src 'self' http://127.0.0.1:4181 http://127.0.0.1:4182 http://127.0.0.1:4183
 /index.html
-  Content-Security-Policy: default-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; base-uri 'none'; object-src 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://generativelanguage.googleapis.com http://127.0.0.1:4181 http://127.0.0.1:4182 http://127.0.0.1:4183; frame-src 'self' http://127.0.0.1:4181 http://127.0.0.1:4182 http://127.0.0.1:4183
+  Content-Security-Policy: default-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; base-uri 'none'; object-src 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://generativelanguage.googleapis.com https: http://127.0.0.1:4181 http://127.0.0.1:4182 http://127.0.0.1:4183; frame-src 'self' http://127.0.0.1:4181 http://127.0.0.1:4182 http://127.0.0.1:4183
 /agent-manifest.json
   Access-Control-Allow-Origin: *
 /agent-mcp.json

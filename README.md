@@ -49,11 +49,23 @@ Open [Rulebook](http://localhost:4180) and select **Check invoice**. Choose **Al
 - Browser-side PDF.js handles text PDFs. Self-hosted Tesseract OCR handles scans and images in English. Neither extraction path calls an AI API. Limits are 25 MB per document, 20 PDF pages, 200,000 characters and 80 invoice lines. Review every field before saving. Scans, unusual layouts, tax-inclusive pricing, discount lines and ambiguous dates can be misread. Logo detection is a heuristic for colored marks near the top of the first page. The preview shows that first page.
 - **Invoices** searches previously saved records. IndexedDB keeps the original document, extracted text, normalized invoice and most recent review together on this browser origin. Deleting an invoice deletes those records. Back up important records with the JSON, original and report downloads. Clearing browser data removes stored invoices. There is no account sync, server backup or additional encryption at rest.
 - In addition to pack checks, saved invoices get arithmetic, date, duplicate and payment checks. Calculations use printed rates. Duplicate detection matches supplier name, country and invoice number. Only invoices explicitly marked open can be flagged past due. A missing tax amount is unknown. Charges and discounts that were not entered are treated as zero. A previous review is a snapshot, so run again after a date change or a related edit.
-- The default path uses the same-origin [Gemini function](api/chat/completions.js). The [backend](server/routing.mjs) selects chat models with tool support and respects per-model cooldowns. **Model settings** can switch to rules alone or an optional personal Gemini model and key held in tab memory. Delete the key when finished. The app converts questions to supported invoice topics and languages. Only controlled topics, public scopes, labels, identifiers and statuses are used for inference. The engine computes amounts and verdicts. Google may use free-tier content to improve its products.
+- The default path uses the same-origin [Gemini function](api/chat/completions.js). The [backend](server/routing.mjs) selects chat models with tool support and respects per-model cooldowns. **Model settings** can switch to rules alone or an optional personal model and key held in tab memory. Delete the key when finished. The app converts questions to supported invoice topics and languages. Only controlled topics, public scopes, labels, identifiers and statuses are used for inference. The engine computes amounts and verdicts. Google may use free-tier content to improve its products.
 - The default is Gemini 3.5 Flash-Lite. Only Gemini text models with standard free-tier input and output and positive project quotas are eligible. The server skips exhausted models and returns to standard checks if routing fails. Model eligibility cannot enforce a project’s billing tier. Keep the project on the [Free Tier](https://ai.google.dev/gemini-api/docs/billing) and periodically check [pricing](https://ai.google.dev/gemini-api/docs/pricing).
 - A [live synthetic review](docs/screens/gemini.png) completed nine model calls using Gemini 3.5 Flash-Lite, including tool calls on the India and Germany networks, a validated layout and a grounded explanation.
 
 ![Review before saving](docs/screens/import.png)
+
+## Judge walkthrough and personal keys
+
+Open [Rulebook](https://agenticrulebook.vercel.app/) and choose **Check invoice**. The single-site deployment uses bundled, verified rule packs. The four-site setup shown in the video asks before contacting each publisher. Open a difference to see its source and use **Next difference** to walk through the review. Ask Rulebook about totals, duplicates, missing fields or corrections.
+
+Open **AI model settings → Use a personal key**. Choose Gemini, OpenAI, Anthropic, Otari, OpenRouter, Groq or a trusted HTTPS OpenAI-compatible base URL. Enter the API model IDs your account can use, separated by commas in your preferred order. Check pricing before using a personal account. Custom gateways must support browser CORS, streaming chat completions and tools. Use a short-lived restricted key. Rulebook sends it directly to the selected provider, never to its backend or a publisher. Reload or clear the key to disconnect. The browser tries another listed model on rate limits, temporary server failures or a missing model. It never forwards the key to another provider or retries an interrupted stream.
+
+Run the official [Stage 1 checker](https://github.com/cognizant-ai-labs/agentic-web#testing) from a current checkout of Cognizant's repository with Node 22+ and Chrome. Keep that checkout separate from the pinned build dependency.
+
+```sh
+node conformance/check_site.mjs https://agenticrulebook.vercel.app/
+```
 
 ## Rebuild from source
 
@@ -78,6 +90,7 @@ npm run check
 node tools/lint-pack.mjs sites/in-gst/pack.json sites/de-vat/pack.json sites/us-sales/pack.json pack-template/pack.json
 npm run partners
 npm run browser
+node tests/providers.mjs
 npm run intake:test
 npm run release:test -- --browser
 ```

@@ -601,3 +601,55 @@ dialog:has(.editorlayout) .heading {
   display: block;
   line-height: 1.65;
 }
+.provider {
+  border: 1px solid #ded8fc;
+  border-radius: 14px;
+  padding: 15px;
+}
+.provider summary {
+  color: #543bc4;
+  font-weight: 650;
+  cursor: pointer;
+}
+.provider > * + * {
+  margin-top: 12px;
+}
+.provider input[readonly] {
+  background: #f5f5fb;
+  color: #4b5168;
+}
+.provider small {
+  display: block;
+  line-height: 1.5;
+}
+.provider button {
+  width: 100%;
+}
+#providerError {
+  color: #ae3232;
+  font-size: 14px;
+}
+#chat {
+  margin-top: 12px;
+  padding: 16px 20px;
+}
+#chat div {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+#message {
+  margin: 0;
+  min-width: 0;
+  font-size: 14px;
+}
+#chat button[type="submit"] {
+  padding: 10px 14px;
+}
+#chat .ask {
+  padding: 0 0 5px;
+  margin: 0;
+}
+#chatStatus {
+  line-height: 1.45;
+}

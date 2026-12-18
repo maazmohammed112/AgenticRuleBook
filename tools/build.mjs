@@ -194,6 +194,10 @@ for (const s of [home, ...peers]) {
       module: "./site-actions.js",
       bridge: "./bridge/action-bridge.html",
       agentTools: names,
+      effects: {
+        read: names.filter((n) => n !== "save_report"),
+        irreversible: main ? ["save_report"] : [],
+      },
     },
   };
   if (!main) {

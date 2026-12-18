@@ -27,6 +27,7 @@ jobs:
           curl --retry 10 --retry-connrefused -fsS http://localhost:4180 >/dev/null
           npm run partners
           npm run browser
+          node tests/providers.mjs
           npm run intake:test
           npm run release:test -- --browser
         env:

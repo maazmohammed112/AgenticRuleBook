@@ -79,6 +79,19 @@
       "propose_panel",
       "save_report",
       "sample_verdict"
-    ]
+    ],
+    "effects": {
+      "read": [
+        "read_invoice",
+        "select_packs",
+        "load_pack",
+        "run_checks",
+        "propose_panel",
+        "sample_verdict"
+      ],
+      "irreversible": [
+        "save_report"
+      ]
+    }
   }
 }

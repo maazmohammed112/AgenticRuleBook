@@ -68,7 +68,13 @@
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
       "coverage"
-    ]
+    ],
+    "effects": {
+      "read": [
+        "coverage"
+      ],
+      "irreversible": []
+    }
   },
   "invoice_pack": {
     "path": "./pack.json",

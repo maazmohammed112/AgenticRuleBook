@@ -35,9 +35,9 @@ export function policy(dir) {
     .join(" ");
   return (
     "default-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; base-uri 'none'; object-src 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://generativelanguage.googleapis.com " +
+    (dir === "rulebook" ? "https: " : "") +
     others +
     "; frame-src 'self' " +
     others
   );
 }
-

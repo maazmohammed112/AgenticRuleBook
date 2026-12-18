@@ -1,3 +1,4 @@
+import { profiles, personalRoute, PersonalEngine } from "./providers.js";
 import { createWorkspace } from "./workspace.js";
 import { linesOf, sum } from "./engine/checks.js";
 import { intent, safeAnswer } from "./guard.js";
@@ -109,22 +110,65 @@ function decide(title, html, yes, no = "Decline") {
   });
 }
 function showSettings() {
+  const active = engine.byokKey;
   display(
-    "Model settings",
-    '<div class="box"><b>Automatic routing · ' +
-      (paused ? "Paused" : serverAI ? "Configured" : "Unavailable") +
-      "</b>Automatic routing uses Gemini models with a free tier. Google may use free-tier requests to improve its products. Requests include review topics, check labels and statuses. Files, logos and printed values stay in your browser." +
-      (lastModel ? "<small>Last model · " + esc(lastModel) + "</small>" : "") +
+    "AI model settings",
+    '<div class="box"><b>' +
+      (active
+        ? "Personal provider · " + esc(new URL(engine.endpoint).hostname)
+        : automatic
+          ? "Automatic · Gemini"
+          : "Rules only") +
+      "</b>" +
+      (active
+        ? esc(engine.order.join(" → "))
+        : "Automatic mode uses Gemini. Google may use free-tier requests to improve products.") +
+      (lastModel
+        ? "<small>Last response · " + esc(lastModel) + "</small>"
+        : "") +
       "</div>" +
-      (serverAI ? button("auto", "Use automatic routing", "primary") : "") +
-      button("forget", "Use rules only & clear personal key") +
-      '<details><summary>Use a personal key</summary><label>Provider<select id="router"><option value="https://generativelanguage.googleapis.com/v1beta/openai">Gemini</option></select></label><label>Model<select id="model"><option>gemini-3.5-flash-lite</option><option>gemini-3.1-flash-lite</option><option>gemini-2.5-flash-lite</option></select></label><label>API key<input type="password" autocomplete="off" id="key" placeholder="This tab only"></label>' +
-      button("connect", "Use personal key", "primary") +
-      "</details>",
+      '<details class="provider"><summary>Use a personal key</summary>' +
+      "<p>Your key goes directly from this tab to your selected provider. Rulebook never receives or stores it on its server. Reload or clear it to disconnect.</p>" +
+      '<label>Provider<select id="router">' +
+      profiles
+        .map(([name], i) => '<option value="' + i + '">' + name + "</option>")
+        .join("") +
+      "</select></label>" +
+      '<label>Provider base URL<input id="endpoint" type="url" autocomplete="off" placeholder="https://provider.example/v1"></label>' +
+      '<label>Models in priority order<input id="model" autocomplete="off" placeholder="model-a, model-b"></label>' +
+      "<small>On rate limits or temporary outages, try the next listed model with this provider. Each model may incur charges. Remove any you do not want to use.</small>" +
+      '<label>API key<input data-agent-check="key" type="password" autocomplete="off" id="key" placeholder="Cleared on reload" required></label>' +
+      '<small id="recipient"></small><div id="providerError" role="alert"></div>' +
+      '<button class="primary" data-agent-check="key-save" data-do="connect">Use personal key</button></details>' +
+      "<small>Model requests include invoice topics, tool definitions and results. Original documents and private invoice fields stay in this browser. Use a restricted API key with a spending limit.</small>" +
+      (serverAI ? button("auto", "Use automatic Gemini", "border") : "") +
+      button("forget", "Clear key & use rules only"),
   );
+  const update = () => {
+    $("#key").value = "";
+    $("#recipient").textContent =
+      "Allow invoice review requests to " +
+      ($("#endpoint").value || "the HTTPS provider above") +
+      " when you run a check.";
+  };
+  $("#endpoint").oninput = update;
+  $("#router").onchange = () => {
+    const [, endpoint, models] = profiles[Number($("#router").value)];
+    $("#endpoint").value = endpoint;
+    $("#endpoint").readOnly = Boolean(endpoint);
+    $("#model").value = models;
+    update();
+  };
+  $("#router").onchange();
 }
 function install(options = {}) {
-  const fresh = new Engine(options);
+  lastModel = "";
+  const fresh = options.byokKey
+    ? new PersonalEngine(options, (model, status) => {
+        log("Model skipped", model + " · HTTP " + status);
+        stage("Checking the next available model");
+      })
+    : new Engine(options);
   fresh.onConsent = async (info) => {
     const peer = peers.find(
       (p) => p.origin && new URL(p.origin).host === info.peerOrigin,
@@ -143,7 +187,11 @@ function install(options = {}) {
         esc(question) +
         "<small>Private fields shared · none</small></div><p>" +
         (fresh.byokKey || (automatic && !paused)
-          ? "The steward will use Gemini. Google may use free-tier requests to improve its products."
+          ? fresh.byokKey
+            ? "The steward will use your selected provider at " +
+              esc(fresh.endpoint) +
+              "."
+            : "The steward will use Gemini. Google may use free-tier requests to improve its products."
           : "Use the public coverage tool without model calls.") +
         "</p>",
       "Allow once",
@@ -194,7 +242,7 @@ function install(options = {}) {
       ? "Auto · Gemini"
       : "Model settings";
   $("#asktext").textContent = live()
-    ? "Ask about the current invoice"
+    ? "Suggested questions and answers"
     : "Explore invoice findings";
   pending = fresh.loadTop().then(
     () => {
@@ -211,6 +259,9 @@ function install(options = {}) {
   );
 }
 function reset(data, key = "") {
+  $("#message").value = "";
+  $("#chatStatus").textContent =
+    "Only the review topic and language are taken from your question.";
   const parsed = parseInvoice(data || samples[key]);
   for (const k of ["lut", "recipient_liable_13b2"])
     if (parsed[k] != null && typeof parsed[k] !== "boolean")
@@ -481,6 +532,11 @@ function results() {
   drawNet();
 }
 function source(id) {
+  const pendingRows = (page.proposal || page.rows).filter(
+    (row) => row.verdict === "DIFFERS",
+  );
+  const position = pendingRows.findIndex((row) => row.id === id);
+  const next = pendingRows[position + 1];
   const r = page.rows.find((r) => r.id === id),
     entry = page.entries.find((x) => x.country === r.country),
     p = r.source_id === "invoice" ? null : entry?.pack;
@@ -527,6 +583,21 @@ function source(id) {
           (!sources.length ? esc(p.not_covered.join(" · ")) : "") +
           "</div>"
         : "") +
+      (position < 0
+        ? ""
+        : '<div class="line"><small>Difference ' +
+          (position + 1) +
+          " of " +
+          pendingRows.length +
+          "</small>" +
+          (next
+            ? button(
+                "row-" + next.id,
+                "Next difference " + icon("chevron-right"),
+                "sub",
+              )
+            : button("close", "Back to findings", "sub")) +
+          "</div>") +
       button("edit", "Edit invoice", "primary"),
   );
 }
@@ -734,7 +805,7 @@ function explainRules(prompt) {
         "<p>No specific finding for that topic. Review the coverage gaps before relying on this invoice.</p>"),
   );
 }
-async function run(prompt) {
+async function run(prompt, inline = false) {
   if (busy) return;
   const ready = await pending;
   if (!ready || busy) return;
@@ -761,21 +832,25 @@ async function run(prompt) {
       const reply = await engine.run(prompt || "Invoice review in English.", {
         slyData: { invoice: page.invoice },
       });
-      if (!page.rows.length && !prompt) {
+      if (!page.rows.length) {
         log("No grounded agent review", "Running the local checks instead.");
-        await review();
-        notice("The model did not run checks. Showing the local review.");
+        await review(false);
+        notice(
+          lastModel === "rulebook-capacity"
+            ? "Gemini quota reached. Use a personal key in AI model settings or continue with standard checks."
+            : "Showing standard checks. For an AI explanation, try a different model in settings.",
+        );
         return;
       }
       answer = safeAnswer(specialist || reply);
-      if (prompt)
+      if (prompt && !inline)
         display(
           "Rulebook explanation",
           '<p id="reply">' +
             esc(answer) +
             "</p><small>AI explanation · Use the source links to confirm.</small>",
         );
-      else if (!page.proposal)
+      else if (!prompt && !page.proposal)
         notice("Showing findings in their original order.");
     } else {
       await review(false);
@@ -801,9 +876,11 @@ async function run(prompt) {
     }
     if (prompt && page.rows.length) explainRules(prompt);
     notice(
-      billing
-        ? "Gemini has no API budget. The invoice checks still work without AI."
-        : "AI unavailable. Showing completed invoice checks. See Activity for details.",
+      engine.byokKey && engine.failure
+        ? engine.failure + " Standard invoice checks remain available."
+        : billing
+          ? "Gemini has no API budget. The invoice checks still work without AI."
+          : "AI unavailable. Review the standard checks or use a personal key in model settings.",
     );
   } finally {
     busy = false;
@@ -952,18 +1029,23 @@ document.addEventListener("click", async (e) => {
       reset(page.invoice, sample);
       break;
     case "connect":
-      if (!$("#key").value.trim() || !$("#model").value.trim()) {
-        $("#key").required = true;
-        $("#model").required = true;
+      if (!$("#key").value.trim()) {
         $("#key").reportValidity();
-        $("#model").reportValidity();
         return;
       }
-      install({
-        byokKey: $("#key").value.trim(),
-        modelOverride: $("#model").value.trim(),
-        routerOverride: $("#router").value,
-      });
+      try {
+        install(
+          personalRoute(
+            $("#endpoint").value,
+            $("#model").value,
+            $("#key").value.trim(),
+            [location.origin, ...peers.map((p) => p.origin)],
+          ),
+        );
+      } catch (error) {
+        $("#providerError").textContent = error.message;
+        return;
+      }
       $("#key").value = "";
       modal.close();
       reset(page.invoice, sample);
@@ -1050,10 +1132,13 @@ document.addEventListener("click", async (e) => {
             "Check totals",
             "Show coverage gaps",
             "Review payment dates",
+            "Find duplicate invoices",
+            "Suggest corrections",
+            "Explain missing fields",
           ]
             .map((q, i) => button("question-" + i, q))
             .join("") +
-          '</div><label>Invoice question<input id="ask" placeholder="Explain the findings in Hindi"></label><small>Do not enter private details. Only the recognized invoice topic and language go to the selected provider.</small>' +
+          '</div><label>Invoice question<input id="ask" placeholder="Explain the findings in Hindi"></label><small>Do not enter private details. Your question becomes a review topic and language. The provider receives tool results and check labels.</small>' +
           button("send", "Ask about this invoice", "primary"),
       );
       break;
@@ -1075,6 +1160,8 @@ modal.addEventListener("close", () => {
   if ($("#key")) $("#key").value = "";
 });
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.id === "key")
+    $("[data-do=connect]").click();
   if (e.key === "Escape") menu(false);
   if (e.key === "Enter" && e.target.id === "ask") $("[data-do=send]").click();
 });
@@ -1092,6 +1179,24 @@ const workspace = createWorkspace({
   results,
   busy: () => busy,
 });
+$("#chat").onsubmit = async (e) => {
+  e.preventDefault();
+  if (busy) return;
+  const q = intent($("#message").value);
+  const status = $("#chatStatus");
+  if (!q) {
+    status.textContent =
+      "I can only review invoices. Ask about totals, missing fields, payment or coverage.";
+    return;
+  }
+  $("#message").value = "";
+  status.textContent = "Reviewing the invoice…";
+  answer = "";
+  await run(q, true);
+  status.textContent = answer
+    ? "Review complete. See the agent response below."
+    : "See the findings and review status.";
+};
 install();
 reset(samples.export, "export");
 await workspace.restore();

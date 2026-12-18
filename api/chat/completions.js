@@ -74,13 +74,27 @@ export default async function handler(req, res) {
     return fail(400, "Only supported invoice operations are permitted.");
   }
   const result = await route(payload, process.env.GEMINI_API_KEY);
+  if (result.status === 429) {
+    // A complete chat reply, with no invented verdict or tool invocation.
+    const content =
+      "Automatic model capacity is exhausted. Use a personal key in AI model settings or continue with standard invoice checks.";
+    const chunk = {
+      model: "rulebook-capacity",
+      choices: [
+        {
+          index: 0,
+          delta: { role: "assistant", content },
+          finish_reason: "stop",
+        },
+      ],
+    };
+    res.setHeader("Content-Type", "text/event-stream");
+    return res.end("data: " + JSON.stringify(chunk) + "\n\ndata: [DONE]\n\n");
+  }
   if (result.status === 402)
     return fail(402, "Provider API budget is unavailable.");
   if (!result.res)
-    return fail(
-      result.status === 429 ? 429 : 503,
-      "No model available. Use the standard checks.",
-    );
+    return fail(503, "No model available. Use the standard checks.");
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("X-Rulebook-Model", result.model);
   // Never replay a stream after any output, particularly a tool call.

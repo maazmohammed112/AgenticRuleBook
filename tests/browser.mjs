@@ -52,6 +52,8 @@ try {
   await page.getByText("IGST under LUT").click();
   await wait("dialog a");
   await shot("source");
+  await page.getByText("Next difference").click();
+  assert.notEqual(await text("#title"), "IGST under LUT");
   await page.keyboard.press("Escape");
   await click("download");
   const download = page.waitForEvent("download");
@@ -206,4 +208,3 @@ try {
 } finally {
   await browser.close();
 }
-

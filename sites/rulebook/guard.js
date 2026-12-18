@@ -25,6 +25,11 @@ export function intent(input) {
       /pack|scope|cover|source|unchecked|not checked|refused|jurisdiction/,
     ],
     ["corrections", /fix|correct|resolve|change|next steps/],
+    ["coverage", /partner site|publisher/],
+    [
+      "review",
+      /\b(help me|use .{0,30}tools?|finish (the|this) task|continue|hello|run checks?)\b/,
+    ],
     ["review", /invoic|findings|bill\b|discrepanc|issues|review|errors/],
   ].find(([, pattern]) => pattern.test(q))?.[0];
   if (!topic) return null;

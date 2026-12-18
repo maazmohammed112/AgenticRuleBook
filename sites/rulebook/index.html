@@ -35,7 +35,11 @@
           </button>
         </nav>
         <div class="controls">
-          <button class="border" data-do="settings">
+          <button
+            class="border"
+            data-do="settings"
+            aria-label="AI model settings"
+          >
             <i data-icon="settings-2"></i><span id="mode">Model settings</span>
           </button>
           <button data-do="help" aria-label="Help">
@@ -100,13 +104,40 @@
               </div>
             </div>
           </section>
-          <button class="card ask" data-do="ask">
-            <span class="bot"><i data-icon="sparkles"></i></span
-            ><span
-              ><b>Ask Rulebook</b
-              ><small id="asktext">Get an explanation with Gemini</small></span
-            ><i data-icon="chevron-right"></i>
-          </button>
+          <form id="chat" class="card">
+            <button type="button" class="ask" data-do="ask">
+              <span class="bot"><i data-icon="sparkles"></i></span
+              ><span
+                ><b>Ask Rulebook</b
+                ><small id="asktext"
+                  >Get an explanation with Gemini</small
+                ></span
+              ><i data-icon="chevron-right"></i>
+            </button>
+            <div>
+              <input
+                id="message"
+                aria-label="Ask about this invoice"
+                data-agent-check="input"
+                placeholder="What should I correct?"
+                maxlength="240"
+                autocomplete="off"
+                required
+              />
+              <button
+                type="submit"
+                class="primary"
+                data-agent-check="send"
+                aria-label="Send invoice question"
+              >
+                <i data-icon="send"></i>
+              </button>
+            </div>
+            <small id="chatStatus" role="status"
+              >Only the review topic and language are taken from your
+              question.</small
+            >
+          </form>
           <section id="insight" class="card" hidden>
             <h2><i data-icon="sparkles"></i>Agent review</h2>
             <p id="summary"></p>
@@ -138,4 +169,3 @@
     <script type="module" src="app.js"></script>
   </body>
 </html>
-
